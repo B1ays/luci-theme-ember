@@ -22,6 +22,10 @@ mkdir -p "$site/apk" "$site/ipk"
 cp -r "$dist/feed-apk/." "$site/apk/"
 cp -r "$dist/feed-ipk/." "$site/ipk/"
 
+# Installer script, pointed at this feed
+sed "s|^FEED=\${EMBER_FEED:-.*}\$|FEED=\${EMBER_FEED:-$url}|" install.sh >"$site/install.sh"
+grep -q "^FEED=\${EMBER_FEED:-$url}\$" "$site/install.sh" || die "could not set the feed address in install.sh"
+
 # apk (OpenWrt 25.12 and newer): ECDSA public key in PEM
 printf '%s\n' "$APK_PRIVATE_KEY" | openssl ec -pubout -out "$site/apk/ember.pem" 2>/dev/null
 
@@ -64,6 +68,11 @@ cat > "$site/index.html" <<EOF
 <main>
 <h1>luci-theme-ember</h1>
 <p>Package feed for the Ember LuCI theme. Current version: <strong>$version</strong>.</p>
+
+<h2>Quick install</h2>
+<p>Adds the feed and its key, then installs or updates the theme. Works with apk and opkg.</p>
+<pre>wget -qO- $url/install.sh | sh</pre>
+<p>Pick a fixed scheme with <code>sh -s -- -t ember-dark</code> or <code>-t ember-light</code>; remove everything with <code>sh -s -- -r</code>.</p>
 
 <h2>OpenWrt 25.12 and newer (apk)</h2>
 <pre>wget -O /etc/apk/keys/ember.pem $url/apk/ember.pem

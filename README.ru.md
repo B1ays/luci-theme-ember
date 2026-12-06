@@ -34,7 +34,22 @@ Ember — тёплая тема для [LuCI](https://github.com/openwrt/luci), 
 
 ## Установка
 
-### Из фида пакетов (рекомендуется)
+### Скрипт установки (рекомендуется)
+
+Запустите на роутере по SSH. Скрипт сам определит apk или opkg, подключит фид с ключом и установит тему, а если она уже стоит, обновит до последней версии:
+
+```sh
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh
+```
+
+Параметры передаются после `sh -s --`:
+
+```sh
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh -s -- -t ember-dark   # сразу включить Ember Dark (или ember, ember-light)
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh -s -- -r              # удалить тему, фид и ключ
+```
+
+### Из фида пакетов
 
 Фид публикуется на GitHub Pages: <https://b1ays.github.io/luci-theme-ember/>.
 
@@ -97,6 +112,7 @@ uci commit luci
 
 ```
 Makefile                      пакет OpenWrt (luci.mk)
+install.sh                    скрипт установки, публикуется рядом с фидом
 htdocs/luci-static/ember/     стили и логотип
 htdocs/luci-static/resources/ скрипты меню и страницы входа
 ucode/template/themes/ember/  шаблоны шапки, подвала и входа

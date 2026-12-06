@@ -34,7 +34,22 @@ The package is architecture independent (`all`), so one file fits every target.
 
 ## Installation
 
-### From the package feed (recommended)
+### Install script (recommended)
+
+Run on the router over SSH. The script detects apk or opkg, adds the feed and its key, then installs the theme or updates it to the latest version:
+
+```sh
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh
+```
+
+Options go after `sh -s --`:
+
+```sh
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh -s -- -t ember-dark   # also switch to Ember Dark (or ember, ember-light)
+wget -qO- https://b1ays.github.io/luci-theme-ember/install.sh | sh -s -- -r              # remove the theme, the feed and its key
+```
+
+### From the package feed
 
 The feed is published on GitHub Pages: <https://b1ays.github.io/luci-theme-ember/>.
 
@@ -97,6 +112,7 @@ An upgrade keeps the theme you selected. Removing the package switches LuCI back
 
 ```
 Makefile                      OpenWrt package (luci.mk)
+install.sh                    installer, also published next to the feed
 htdocs/luci-static/ember/     stylesheets and logo
 htdocs/luci-static/resources/ menu and login scripts
 ucode/template/themes/ember/  header, footer and login templates
