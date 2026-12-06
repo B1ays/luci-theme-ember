@@ -1,0 +1,59 @@
+{#
+ Ember theme for LuCI — login page
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{% include('header', { blank_page: true }) %}
+{% const em_board = ubus.call('system', 'board') ?? {}; %}
+
+<div class="em-login">
+	<div class="em-login-brand"><svg class="em-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><circle cx="16" cy="22.6" r="2.1" style="fill:var(--em-on-primary)"/><path d="M10.6 17.4a7.6 7.6 0 0 1 10.8 0M7.2 14a12.4 12.4 0 0 1 17.6 0" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke:var(--em-on-primary)"/></svg><span>{{ striptags(em_board.hostname ?? 'OpenWrt') }}</span></div>
+
+	<main class="em-login-panel">
+		<div class="em-emblem"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 64V26M50 64V20M70 64V20M90 64V26"/><path d="M27 26h6M47 20h6M67 20h6M87 26h6"/><path d="M16 70c0-4 3-7 7-7h74c4 0 7 3 7 7v16c0 4-3 7-7 7H23c-4 0-7-3-7-7z"/><path d="M16 80h88" opacity=".5"/><path d="M28 71.5h.01M36 71.5h.01M44 71.5h.01M52 71.5h.01" stroke-width="3"/><path d="M66 71.5h26" opacity=".6"/><path d="M30 93l-4 7M90 93l4 7"/></svg></div>
+		<div class="em-login-host">{{ striptags(em_board.model ?? em_board.hostname ?? '') }}</div>
+		<h1 class="em-login-title">{{ _('Authorization Required') }}</h1>
+
+		<form method="post" class="em-login-form">
+			{% if (fuser): %}
+			<div class="alert-message error">{{ _('Invalid username and/or password! Please try again.') }}</div>
+			{% endif %}
+
+			<label class="em-field">
+				<span>{{ _('Username') }}</span>
+				<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}">
+			</label>
+
+			<label class="em-field">
+				<span>{{ _('Password') }}</span>
+				<span class="em-pass">
+					<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" autofocus>
+					<button type="button" class="em-icon-btn em-reveal" aria-label="{{ _('Reveal/hide password') }}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+				</span>
+			</label>
+
+			<button type="submit" class="btn cbi-button-action important em-login-btn">{{ _('Log in') }}</button>
+		</form>
+	</main>
+</div>
+
+<script>
+	(function() {
+		var btn = document.querySelector('.em-reveal'), input = document.getElementById('luci_password'), form = document.querySelector('.em-login-form');
+		btn.addEventListener('click', function() {
+			var show = input.type == 'password';
+			input.type = show ? 'text' : 'password';
+			btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+			input.focus();
+		});
+		form.addEventListener('submit', function() {
+			var sub = form.querySelector('.em-login-btn');
+			sub.classList.add('spinning');
+			sub.disabled = true;
+		});
+		document.body.classList.add('em-login-page');
+	})();
+</script>
+<script src="{{ resource }}/ember/dot-grid.js?v=1.1.3"></script>
+
+{% include('footer', { blank_page: true }) %}

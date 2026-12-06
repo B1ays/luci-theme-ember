@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Variant themes share the same files: create the links here so the package
+# does not depend on symlinks surviving in the source tree.
+for v in ember-dark ember-light; do
+	[ -e /www/luci-static/$v ] || ln -sf ember /www/luci-static/$v
+	[ -e /usr/share/ucode/luci/template/themes/$v ] || \
+		ln -sf ember /usr/share/ucode/luci/template/themes/$v
+done
+
+if [ "$PKG_UPGRADE" != 1 ]; then
+	uci get luci.themes.Ember >/dev/null 2>&1 || \
+	uci batch <<-EOF
+		set luci.themes.Ember=/luci-static/ember
+		set luci.themes.EmberDark=/luci-static/ember-dark
+		set luci.themes.EmberLight=/luci-static/ember-light
+		set luci.main.mediaurlbase=/luci-static/ember
+		commit luci
+	EOF
+fi
+
+exit 0

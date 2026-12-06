@@ -1,0 +1,6 @@
+# local build output and signing keys
+/bin/
+/logs/
+*.pem
+key-build
+key-build.*
